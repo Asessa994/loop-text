@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Interior design - Trasformo gli spazi in ambienti funzionali e armoniosi">
+  <title>Interior Design</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
+  <link rel="preload" href="fonts/TrajanPro-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    /* Caricamento del font Trajan Pro */
+    @font-face {
+      font-family: 'Trajan Pro';
+      src: url('fonts/TrajanPro-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: #000;
+      font-family: 'Trajan Pro', 'Trajan', 'Cinzel', Georgia, serif;
+      overflow: hidden;
+    }
+
+    .blur-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      padding: 1.5rem;
+    }
+
+    .blur-text-wrapper {
+      text-align: center;
+      width: 100%;
+      max-width: 90rem;
+    }
+
+    .blur-text {
+      color: #ffffff;
+      font-weight: 400;
+      letter-spacing: 0.08em; /* leggermente aumentato: si addice al Trajan */
+      font-size: clamp(1.1rem, 4vw, 2.6rem);
+      line-height: 1.6;
+    }
+
+    /* Mobile (smartphone in verticale) */
+    @media (max-width: 480px) {
+      .blur-container { padding: 1rem; }
+      .blur-text {
+        font-size: clamp(0.95rem, 5vw, 1.4rem);
+        line-height: 1.55;
+        letter-spacing: 0.05em;
+      }
+    }
+
+    /* Tablet (e mobile in landscape) */
+    @media (min-width: 481px) and (max-width: 1024px) {
+      .blur-text {
+        font-size: clamp(1.2rem, 3.2vw, 2rem);
+        line-height: 1.6;
+        letter-spacing: 0.07em;
+      }
+    }
+
+    /* Desktop grande */
+    @media (min-width: 1025px) {
+      .blur-text {
+        font-size: clamp(1.6rem, 2.5vw, 2.6rem);
+      }
+    }
+
+    .blur-word {
+      display: inline-block;
+      margin-right: 0.4em;
+      transition-property: filter, transform, opacity, text-shadow;
+      transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      will-change: filter, transform, opacity;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="blur-container">
+    <div class="blur-text-wrapper">
+      <p class="blur-text" id="blurText"></p>
+    </div>
+  </div>
+
+  <script>
+    // ====== PERSONALIZZA QUI ======
+    const TEXT = "Trasformo gli spazi in ambienti funzionali, armoniosi e di forte impatto estetico. Progetto soluzioni su misura unendo creatività, tecnica e cura dei dettagli. Il mio obiettivo è creare ambienti che riflettano la tua identità, garantendo comfort e valore nel tempo.";
+
+    const HOLD_DURATION  = 2500;  // tempo che il testo resta leggibile (ms)
+    const PAUSE_BLACK    = 1500;  // pausa a schermo nero tra i cicli (ms)
+    const SPEED_FACTOR   = 0.5;   // < 1 più veloce, > 1 più lento
+    // ==============================
+
+    const container = document.getElementById('blurText');
+    const words = TEXT.split(' ');
+    const totalWords = words.length;
+
+    const wordData = words.map((word, index) => {
+      const progress = index / totalWords;
+      const exponentialDelay = Math.pow(progress, 0.8) * 0.5;
+      const baseDelay = index * 0.06;
+      const microVariation = (Math.random() - 0.5) * 0.05;
+
+      return {
+        text: word,
+        durationIn: (2.2 + Math.cos(index * 0.3) * 0.3) * SPEED_FACTOR,
+        delayIn: (baseDelay + exponentialDelay + microVariation) * SPEED_FACTOR,
+        durationOut: (1.6 + Math.cos(index * 0.3) * 0.2) * SPEED_FACTOR,
+        delayOut: (index * 0.04 + Math.pow(progress, 0.8) * 0.3) * SPEED_FACTOR,
+        blur: 12 + Math.floor(Math.random() * 8),
+        scale: 0.9 + Math.sin(index * 0.2) * 0.05
+      };
+    });
+
+    const maxInTime  = Math.max(...wordData.map(w => w.delayIn  + w.durationIn));
+    const maxOutTime = Math.max(...wordData.map(w => w.delayOut + w.durationOut));
+
+    wordData.forEach((w) => {
+      const span = document.createElement('span');
+      span.className = 'blur-word';
+      span.textContent = w.text;
+      container.appendChild(span);
+    });
+
+    const spans = container.querySelectorAll('.blur-word');
+
+    function setHiddenBelow() {
+      spans.forEach((span, i) => {
+        const w = wordData[i];
+        span.style.transitionDuration = w.durationIn + 's';
+        span.style.transitionDelay = w.delayIn + 's';
+        span.style.opacity = '0';
+        span.style.filter = `blur(${w.blur}px) brightness(0.6)`;
+        span.style.transform = `translateY(20px) scale(${w.scale}) rotateX(-15deg)`;
+        span.style.textShadow = '0 0 40px rgba(255, 255, 255, 0.4)';
+      });
+      void container.offsetWidth;
+    }
+
+    function setVisible() {
+      spans.forEach((span) => {
+        span.style.opacity = '1';
+        span.style.filter = 'blur(0px) brightness(1)';
+        span.style.transform = 'translateY(0) scale(1) rotateX(0deg)';
+        span.style.textShadow = '0 2px 8px rgba(255, 255, 255, 0.1)';
+      });
+    }
+
+    function setHiddenAbove() {
+      spans.forEach((span, i) => {
+        const w = wordData[i];
+        span.style.transitionDuration = w.durationOut + 's';
+        span.style.transitionDelay = w.delayOut + 's';
+        span.style.opacity = '0';
+        span.style.filter = `blur(${w.blur}px) brightness(0.6)`;
+        span.style.transform = `translateY(-20px) scale(${w.scale}) rotateX(15deg)`;
+        span.style.textShadow = '0 0 40px rgba(255, 255, 255, 0.4)';
+      });
+    }
+
+    function startLoop() {
+      function loop() {
+        setHiddenBelow();
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setVisible();
+          });
+        });
+
+        const inFinishMs = (maxInTime + 0.2) * 1000;
+        setTimeout(() => {
+          setHiddenAbove();
+        }, inFinishMs + HOLD_DURATION);
+
+        const totalCycleMs = inFinishMs + HOLD_DURATION + (maxOutTime + 0.2) * 1000 + PAUSE_BLACK;
+        setTimeout(loop, totalCycleMs);
+      }
+      loop();
+    }
+
+    // Aspetta che il font sia caricato prima di partire,
+    // così le posizioni delle parole sono già corrette al primo frame
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(startLoop);
+    } else {
+      startLoop();
+    }
+  </script>
+</body>
+</html>
